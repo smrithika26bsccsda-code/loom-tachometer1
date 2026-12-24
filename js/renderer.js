@@ -76,6 +76,79 @@ export class Renderer {
     }
   }
 
+  drawTachometer(ctx, tach, cx, cy, radius) {
+    const startAngle = Math.PI * 0.75;
+    const endAngle = Math.PI * 2.25;
+    const totalAngle = endAngle - startAngle;
+    const rpmToAngle = (r) => startAngle + (Math.min(tach.maxRpm, Math.max(0, r)) / tach.maxRpm) * totalAngle;
+
+    // Outer copper/steel bezel
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = '#1C2935';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = tach.isRedline() ? '#EF4444' : '#C47A43';
+    ctx.stroke();
+
+    const arcR = radius * 0.82;
+    ctx.lineWidth = Math.max(6, radius * 0.12);
+
+    // Under-speed arc (steel)
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, rpmToAngle(0), rpmToAngle(tach.minSafe));
+    ctx.strokeStyle = '#475569';
+    ctx.stroke();
+
+    // Safe zone arc (green)
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, rpmToAngle(tach.minSafe), rpmToAngle(tach.maxSafe));
+    ctx.strokeStyle = '#35C979';
+    ctx.stroke();
+
+    // Warning zone arc (yellow)
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, rpmToAngle(tach.maxSafe), rpmToAngle(tach.redline));
+    ctx.strokeStyle = '#F2C94C';
+    ctx.stroke();
+
+    // Redline zone arc (red)
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, rpmToAngle(tach.redline), rpmToAngle(tach.maxRpm));
+    ctx.strokeStyle = '#EF4444';
+    ctx.stroke();
+
+    // Needle
+    const needleAngle = rpmToAngle(tach.displayRpm);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(
+      cx + Math.cos(needleAngle) * (radius * 0.72),
+      cy + Math.sin(needleAngle) * (radius * 0.72)
+    );
+    ctx.strokeStyle = '#F0F4F8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Center cap
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.12, 0, Math.PI * 2);
+    ctx.fillStyle = '#C47A43';
+    ctx.fill();
+
+    // Digital RPM & label
+    ctx.fillStyle = '#F0F4F8';
+    ctx.font = `bold ${Math.max(11, Math.round(radius * 0.24))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.round(tach.rpm)}`, cx, cy + radius * 0.48);
+
+    ctx.fillStyle = '#8998A5';
+    ctx.font = `${Math.max(10, Math.round(radius * 0.18))}px sans-serif`;
+    ctx.fillText(tach.label, cx, cy + radius * 0.74);
+    ctx.restore();
+  }
+
   drawGear(ctx, cx, cy, radius, teeth, angle, color) {
     ctx.save();
     ctx.translate(cx, cy);
