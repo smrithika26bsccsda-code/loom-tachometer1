@@ -175,4 +175,38 @@ export class Renderer {
     ctx.fill();
     ctx.restore();
   }
+
+  drawSwitch(ctx, sw) {
+    ctx.save();
+    const { x, y, width: w, height: h, active, locked, label, type, lockTimer } = sw;
+
+    let bg = '#1C2935';
+    let border = '#8998A5';
+    if (locked) {
+      bg = '#3b1518';
+      border = '#EF4444';
+    } else if (active) {
+      bg = '#2c483a';
+      border = '#35C979';
+    } else if (type === 'brake') {
+      bg = '#421a1d';
+      border = '#EF4444';
+    }
+
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = locked ? '#FCA5A5' : '#F0F4F8';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const text = locked ? `LOCK ${Math.ceil(lockTimer)}s` : label;
+    ctx.fillText(text, x + w / 2, y + h / 2);
+    ctx.restore();
+  }
 }
