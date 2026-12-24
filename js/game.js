@@ -103,7 +103,19 @@ export class GameEngine {
     } else if (sw.type === SwitchType.BRAKE) {
       delta = -sw.power;
     } else if (sw.type === SwitchType.REDIRECT) {
-      delta = -sw.power * 0.5;
+      // Redirect power from targetIndex to the lowest-RPM shaft
+      delta = -sw.power * 0.6;
+      let lowestIdx = 0;
+      let lowestRpm = Infinity;
+      for (let i = 0; i < this.tachometers.length; i++) {
+        if (i !== sw.targetIndex && this.tachometers[i].rpm < lowestRpm) {
+          lowestRpm = this.tachometers[i].rpm;
+          lowestIdx = i;
+        }
+      }
+      if (lowestIdx !== sw.targetIndex && this.tachometers[lowestIdx]) {
+        this.tachometers[lowestIdx].adjustRpm(sw.power * 0.5);
+      }
     }
 
     tach.adjustRpm(delta);
@@ -156,20 +168,25 @@ export class GameEngine {
     // Update tachometers & flywheels
     let allSafe = true;
     let anyRedline = false;
+    let anyOverload = false;
     for (let i = 0; i < this.tachometers.length; i++) {
       const tach = this.tachometers[i];
       // Natural mechanical drift
       const drift = Math.sin(this.elapsed * 0.9 + i * 1.7) * lvl.driftRate * dt;
       tach.adjustRpm(drift);
       tach.update(dt);
-      this.flywheels[i]?.update(dt, tach);
+      const fw = this.flywheels[i];
+      fw?.update(dt, tach);
 
       if (!tach.isSafe()) allSafe = false;
       if (tach.isRedline()) anyRedline = true;
+      if (fw?.overloaded) anyOverload = true;
     }
 
     if (anyRedline) {
       this.stability -= 14 * dt;
+    } else if (anyOverload) {
+      this.stability -= 9 * dt;
     } else if (allSafe) {
       this.stability = Math.min(100, this.stability + 4 * dt);
       this.score += 10 * dt;
@@ -190,6 +207,15 @@ export class GameEngine {
       this.cyclesCompleted += 1;
       this.score += 100;
       if (this.cyclesCompleted >= lvl.cyclesRequired) {
+        if (lvl.minStability && this.stability < lvl.minStability) {
+          this.setState(GameState.GAME_OVER);
+          this.ui.showGameOver({
+            reason: `Stability (${Math.round(this.stability)}%) below required ${lvl.minStability}%.`,
+            score: this.score
+          });
+          this.syncHUD();
+          return;
+        }
         this.score += 250;
         const stars = this.stability >= 80 ? 3 : this.stability >= 50 ? 2 : 1;
         this.setState(GameState.LEVEL_COMPLETE);
