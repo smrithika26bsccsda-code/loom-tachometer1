@@ -29,6 +29,9 @@ window.addEventListener('DOMContentLoaded', () => {
     onRestart: () => {
       if (game.currentLevel) game.loadLevel(game.currentLevel.id);
     },
+    onNextLevel: () => {
+      if (game.currentLevel) game.loadLevel(game.currentLevel.id + 1);
+    },
     onToggleSound: () => ui.showMainMenu(false)
   });
 
