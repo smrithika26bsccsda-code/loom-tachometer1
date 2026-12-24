@@ -55,33 +55,73 @@ export const LEVELS = [
     id: 3,
     name: 'EMP Interference',
     difficulty: 'Medium',
-    description: 'Stabilize three shafts while periodic EMP pulses lock your last used switch.',
+    description: 'Manage three shafts while periodic EMP pulses lock your most recently used switch.',
     cycleDuration: 12,
     cyclesRequired: 2,
     minStability: 0,
     driftRate: 15,
-    empInterval: 11,
-    empDuration: 4,
-    threadCount: 2,
+    empInterval: 14,
+    empDuration: 4.5,
+    threads: [
+      { x1: 0.08, y1: 0.45, x2: 0.92, y2: 0.45, speed: 0.2, amplitude: 0.06 }
+    ],
     tachometers: [
-      { id: 0, label: 'Warp A', rpm: 240, minSafe: 440, maxSafe: 640, redline: 820, maxRpm: 1000 },
-      { id: 1, label: 'Weft B', rpm: 220, minSafe: 400, maxSafe: 600, redline: 800, maxRpm: 1000 },
-      { id: 2, label: 'Shuttle C', rpm: 260, minSafe: 460, maxSafe: 660, redline: 840, maxRpm: 1000 }
+      { id: 0, label: 'Main Loom', rpm: 240, minSafe: 440, maxSafe: 640, redline: 820, maxRpm: 1000 },
+      { id: 1, label: 'Warp Drive', rpm: 220, minSafe: 380, maxSafe: 580, redline: 790, maxRpm: 1000 },
+      { id: 2, label: 'Shuttle', rpm: 260, minSafe: 400, maxSafe: 620, redline: 810, maxRpm: 1000 }
     ],
     flywheels: [
       { id: 0, size: 38, coupledTo: [{ targetIndex: 1, ratio: 0.35 }], overloadThreshold: 800 },
-      { id: 1, size: 34, coupledTo: [{ targetIndex: 2, ratio: 0.35 }], overloadThreshold: 780 },
-      { id: 2, size: 32, coupledTo: [{ targetIndex: 0, ratio: 0.3 }], overloadThreshold: 820 }
+      { id: 1, size: 34, coupledTo: [{ targetIndex: 2, ratio: 0.35 }], overloadThreshold: 770 },
+      { id: 2, size: 30, coupledTo: [{ targetIndex: 0, ratio: 0.25 }], overloadThreshold: 790 }
     ],
     switches: [
-      { id: 's3-a-up', label: 'A +', type: 'increase', targetIndex: 0, power: 105 },
-      { id: 's3-a-dn', label: 'A -', type: 'decrease', targetIndex: 0, power: 105 },
-      { id: 's3-b-up', label: 'B +', type: 'increase', targetIndex: 1, power: 105 },
-      { id: 's3-b-dn', label: 'B -', type: 'decrease', targetIndex: 1, power: 105 },
-      { id: 's3-c-up', label: 'C +', type: 'increase', targetIndex: 2, power: 105 },
-      { id: 's3-c-dn', label: 'C -', type: 'decrease', targetIndex: 2, power: 105 },
-      { id: 's3-stab', label: 'STAB', type: 'stabilize', targetIndex: 1, power: 120 },
-      { id: 's3-brk', label: 'BRAKE', type: 'brake', targetIndex: 0, power: 190 }
+      { id: 's3-0-up', label: '1 +', type: 'increase', targetIndex: 0, power: 95 },
+      { id: 's3-0-dn', label: '1 -', type: 'decrease', targetIndex: 0, power: 95 },
+      { id: 's3-1-up', label: '2 +', type: 'increase', targetIndex: 1, power: 95 },
+      { id: 's3-1-dn', label: '2 -', type: 'decrease', targetIndex: 1, power: 95 },
+      { id: 's3-2-up', label: '3 +', type: 'increase', targetIndex: 2, power: 95 },
+      { id: 's3-2-dn', label: '3 -', type: 'decrease', targetIndex: 2, power: 95 },
+      { id: 's3-stab', label: 'STAB', type: 'stabilize', targetIndex: 0, power: 100 }
+    ]
+  },
+  {
+    id: 4,
+    name: 'Tangled Warp',
+    difficulty: 'Medium-Hard',
+    description: 'Balance four shafts, dodge crossing warp threads, and keep stability above 30%.',
+    cycleDuration: 14,
+    cyclesRequired: 2,
+    minStability: 30,
+    driftRate: 18,
+    empInterval: 11,
+    empDuration: 4.0,
+    threads: [
+      { x1: 0.05, y1: 0.38, x2: 0.95, y2: 0.52, speed: 0.24, amplitude: 0.08, phase: 0 },
+      { x1: 0.05, y1: 0.58, x2: 0.95, y2: 0.36, speed: 0.22, amplitude: 0.07, phase: 1.5 },
+      { x1: 0.5, y1: 0.2, x2: 0.5, y2: 0.78, speed: 0.19, amplitude: 0.09, vertical: true, phase: 0.7 }
+    ],
+    tachometers: [
+      { id: 0, label: 'Main Loom', rpm: 240, minSafe: 450, maxSafe: 630, redline: 820, maxRpm: 1000 },
+      { id: 1, label: 'Warp A', rpm: 210, minSafe: 390, maxSafe: 570, redline: 790, maxRpm: 1000 },
+      { id: 2, label: 'Warp B', rpm: 250, minSafe: 410, maxSafe: 590, redline: 800, maxRpm: 1000 },
+      { id: 3, label: 'Shuttle', rpm: 230, minSafe: 370, maxSafe: 550, redline: 780, maxRpm: 1000 }
+    ],
+    flywheels: [
+      { id: 0, size: 36, coupledTo: [{ targetIndex: 1, ratio: 0.35 }], overloadThreshold: 800 },
+      { id: 1, size: 32, coupledTo: [{ targetIndex: 2, ratio: 0.35 }], overloadThreshold: 770 },
+      { id: 2, size: 32, coupledTo: [{ targetIndex: 3, ratio: 0.35 }], overloadThreshold: 780 },
+      { id: 3, size: 28, coupledTo: [{ targetIndex: 0, ratio: 0.25 }], overloadThreshold: 760 }
+    ],
+    switches: [
+      { id: 's4-0-up', label: '1 +', type: 'increase', targetIndex: 0, power: 90 },
+      { id: 's4-0-dn', label: '1 -', type: 'decrease', targetIndex: 0, power: 90 },
+      { id: 's4-1-up', label: '2 +', type: 'increase', targetIndex: 1, power: 90 },
+      { id: 's4-1-dn', label: '2 -', type: 'decrease', targetIndex: 1, power: 90 },
+      { id: 's4-2-up', label: '3 +', type: 'increase', targetIndex: 2, power: 90 },
+      { id: 's4-2-dn', label: '3 -', type: 'decrease', targetIndex: 2, power: 90 },
+      { id: 's4-3-up', label: '4 +', type: 'increase', targetIndex: 3, power: 90 },
+      { id: 's4-3-dn', label: '4 -', type: 'decrease', targetIndex: 3, power: 90 }
     ]
   }
 ];
