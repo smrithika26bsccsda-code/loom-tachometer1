@@ -4,6 +4,8 @@ import { MechanicalSwitch, SwitchType } from './switches.js';
 import { EMPManager } from './emp.js';
 import { ObstacleManager } from './obstacles.js';
 import { calculateStars, getPerformanceRating, clampScore, ScoreValues } from './scoring.js';
+import { SoundManager } from './audio.js';
+import { loadSaveData, recordLevelCompletion } from './storage.js';
 import { getLevelConfig, LEVELS } from './levels.js';
 
 export const GameState = {
@@ -20,6 +22,7 @@ export class GameEngine {
   constructor(renderer, ui) {
     this.renderer = renderer;
     this.ui = ui;
+    this.audio = new SoundManager(loadSaveData().muted);
     this.state = GameState.MAIN_MENU;
     this.lastTime = 0;
     this.rafId = null;
@@ -91,6 +94,7 @@ export class GameEngine {
 
   activateSwitch(sw) {
     if (!sw.activate()) return false;
+    this.audio.playSwitch();
     this.lastUsedSwitch = sw;
     const tach = this.tachometers[sw.targetIndex];
     if (!tach) return false;
@@ -198,6 +202,7 @@ export class GameEngine {
 
     if (this.stability <= 0) {
       this.stability = 0;
+      this.audio.playGameOver();
       this.setState(GameState.GAME_OVER);
       this.ui.showGameOver({ reason: 'Machine stability reached 0%.', score: this.score });
       this.syncHUD();
@@ -220,6 +225,8 @@ export class GameEngine {
         this.score = clampScore(this.score + ScoreValues.LEVEL_COMPLETE_BONUS);
         const stars = calculateStars(this.stability, this.score, lvl.id);
         const rating = getPerformanceRating(stars, this.stability);
+        recordLevelCompletion(lvl.id, this.score, stars);
+        this.audio.playLevelComplete();
         const hasNext = lvl.id < LEVELS.length;
         this.setState(hasNext ? GameState.LEVEL_COMPLETE : GameState.ALL_LEVELS_COMPLETE);
         this.ui.showLevelComplete({
