@@ -3,6 +3,7 @@ import { Flywheel, applyShaftCoupling } from './flywheel.js';
 import { MechanicalSwitch, SwitchType } from './switches.js';
 import { EMPManager } from './emp.js';
 import { ObstacleManager } from './obstacles.js';
+import { calculateStars, getPerformanceRating, clampScore, ScoreValues } from './scoring.js';
 import { getLevelConfig, LEVELS } from './levels.js';
 
 export const GameState = {
@@ -216,16 +217,19 @@ export class GameEngine {
           this.syncHUD();
           return;
         }
-        this.score += 250;
-        const stars = this.stability >= 80 ? 3 : this.stability >= 50 ? 2 : 1;
-        this.setState(GameState.LEVEL_COMPLETE);
+        this.score = clampScore(this.score + ScoreValues.LEVEL_COMPLETE_BONUS);
+        const stars = calculateStars(this.stability, this.score, lvl.id);
+        const rating = getPerformanceRating(stars, this.stability);
+        const hasNext = lvl.id < LEVELS.length;
+        this.setState(hasNext ? GameState.LEVEL_COMPLETE : GameState.ALL_LEVELS_COMPLETE);
         this.ui.showLevelComplete({
           levelId: lvl.id,
           levelName: lvl.name,
           score: this.score,
           stars,
+          rating,
           elapsed: this.elapsed,
-          hasNext: lvl.id < LEVELS.length
+          hasNext
         });
       } else {
         this.cycleProgress = 0;
