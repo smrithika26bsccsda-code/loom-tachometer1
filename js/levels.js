@@ -169,6 +169,58 @@ export const LEVELS = [
       { id: 's5-redir', label: 'REDIR', type: 'redirect', targetIndex: 0, power: 130 },
       { id: 's5-brk', label: 'BRAKE', type: 'brake', targetIndex: 0, power: 180 }
     ]
+  },
+  {
+    id: 6,
+    name: 'The Master Loom',
+    difficulty: 'Expert',
+    description: 'Master all 6 interconnected shafts, survive rapid EMPs and warp threads, and keep stability >= 50%.',
+    cycleDuration: 15,
+    cyclesRequired: 3,
+    minStability: 50,
+    driftRate: 24,
+    empInterval: 8.0,
+    empDuration: 4.5,
+    threads: [
+      { x1: 0.03, y1: 0.30, x2: 0.97, y2: 0.60, speed: 0.30, amplitude: 0.09, phase: 0 },
+      { x1: 0.03, y1: 0.64, x2: 0.97, y2: 0.30, speed: 0.28, amplitude: 0.09, phase: 1.1 },
+      { x1: 0.25, y1: 0.16, x2: 0.25, y2: 0.80, speed: 0.25, amplitude: 0.08, vertical: true, phase: 0.4 },
+      { x1: 0.50, y1: 0.16, x2: 0.50, y2: 0.80, speed: 0.27, amplitude: 0.08, vertical: true, phase: 1.6 },
+      { x1: 0.75, y1: 0.16, x2: 0.75, y2: 0.80, speed: 0.24, amplitude: 0.08, vertical: true, phase: 2.7 }
+    ],
+    tachometers: [
+      { id: 0, label: 'Master Drive', rpm: 280, minSafe: 470, maxSafe: 650, redline: 820, maxRpm: 1000 },
+      { id: 1, label: 'Warp Alpha', rpm: 240, minSafe: 410, maxSafe: 590, redline: 790, maxRpm: 1000 },
+      { id: 2, label: 'Warp Beta', rpm: 260, minSafe: 430, maxSafe: 610, redline: 800, maxRpm: 1000 },
+      { id: 3, label: 'Weft Gamma', rpm: 220, minSafe: 390, maxSafe: 570, redline: 780, maxRpm: 1000 },
+      { id: 4, label: 'Shuttle X', rpm: 250, minSafe: 420, maxSafe: 600, redline: 810, maxRpm: 1000 },
+      { id: 5, label: 'Shuttle Y', rpm: 230, minSafe: 400, maxSafe: 580, redline: 795, maxRpm: 1000 }
+    ],
+    flywheels: [
+      { id: 0, size: 36, coupledTo: [{ targetIndex: 1, ratio: 0.35 }, { targetIndex: 2, ratio: 0.25 }], overloadThreshold: 800 },
+      { id: 1, size: 30, coupledTo: [{ targetIndex: 3, ratio: 0.35 }], overloadThreshold: 770 },
+      { id: 2, size: 30, coupledTo: [{ targetIndex: 4, ratio: 0.35 }], overloadThreshold: 780 },
+      { id: 3, size: 28, coupledTo: [{ targetIndex: 5, ratio: 0.35 }], overloadThreshold: 760 },
+      { id: 4, size: 28, coupledTo: [{ targetIndex: 0, ratio: 0.25 }], overloadThreshold: 790 },
+      { id: 5, size: 26, coupledTo: [{ targetIndex: 1, ratio: 0.25 }], overloadThreshold: 775 }
+    ],
+    switches: [
+      { id: 's6-0-up', label: '1 +', type: 'increase', targetIndex: 0, power: 95 },
+      { id: 's6-0-dn', label: '1 -', type: 'decrease', targetIndex: 0, power: 95 },
+      { id: 's6-1-up', label: '2 +', type: 'increase', targetIndex: 1, power: 95 },
+      { id: 's6-1-dn', label: '2 -', type: 'decrease', targetIndex: 1, power: 95 },
+      { id: 's6-2-up', label: '3 +', type: 'increase', targetIndex: 2, power: 95 },
+      { id: 's6-2-dn', label: '3 -', type: 'decrease', targetIndex: 2, power: 95 },
+      { id: 's6-3-up', label: '4 +', type: 'increase', targetIndex: 3, power: 95 },
+      { id: 's6-3-dn', label: '4 -', type: 'decrease', targetIndex: 3, power: 95 },
+      { id: 's6-4-up', label: '5 +', type: 'increase', targetIndex: 4, power: 95 },
+      { id: 's6-4-dn', label: '5 -', type: 'decrease', targetIndex: 4, power: 95 },
+      { id: 's6-5-up', label: '6 +', type: 'increase', targetIndex: 5, power: 95 },
+      { id: 's6-5-dn', label: '6 -', type: 'decrease', targetIndex: 5, power: 95 },
+      { id: 's6-redir', label: 'REDIR', type: 'redirect', targetIndex: 0, power: 135 },
+      { id: 's6-stab', label: 'STAB', type: 'stabilize', targetIndex: 0, power: 110 },
+      { id: 's6-brk', label: 'BRAKE', type: 'brake', targetIndex: 0, power: 190 }
+    ]
   }
 ];
 
