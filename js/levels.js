@@ -50,6 +50,39 @@ export const LEVELS = [
       { id: 's2-b-dn', label: 'B -', type: 'decrease', targetIndex: 1, power: 100 },
       { id: 's2-brk', label: 'BRAKE', type: 'brake', targetIndex: 0, power: 180 }
     ]
+  },
+  {
+    id: 3,
+    name: 'EMP Interference',
+    difficulty: 'Medium',
+    description: 'Stabilize three shafts while periodic EMP pulses lock your last used switch.',
+    cycleDuration: 12,
+    cyclesRequired: 2,
+    minStability: 0,
+    driftRate: 15,
+    empInterval: 11,
+    empDuration: 4,
+    threadCount: 2,
+    tachometers: [
+      { id: 0, label: 'Warp A', rpm: 240, minSafe: 440, maxSafe: 640, redline: 820, maxRpm: 1000 },
+      { id: 1, label: 'Weft B', rpm: 220, minSafe: 400, maxSafe: 600, redline: 800, maxRpm: 1000 },
+      { id: 2, label: 'Shuttle C', rpm: 260, minSafe: 460, maxSafe: 660, redline: 840, maxRpm: 1000 }
+    ],
+    flywheels: [
+      { id: 0, size: 38, coupledTo: [{ targetIndex: 1, ratio: 0.35 }], overloadThreshold: 800 },
+      { id: 1, size: 34, coupledTo: [{ targetIndex: 2, ratio: 0.35 }], overloadThreshold: 780 },
+      { id: 2, size: 32, coupledTo: [{ targetIndex: 0, ratio: 0.3 }], overloadThreshold: 820 }
+    ],
+    switches: [
+      { id: 's3-a-up', label: 'A +', type: 'increase', targetIndex: 0, power: 105 },
+      { id: 's3-a-dn', label: 'A -', type: 'decrease', targetIndex: 0, power: 105 },
+      { id: 's3-b-up', label: 'B +', type: 'increase', targetIndex: 1, power: 105 },
+      { id: 's3-b-dn', label: 'B -', type: 'decrease', targetIndex: 1, power: 105 },
+      { id: 's3-c-up', label: 'C +', type: 'increase', targetIndex: 2, power: 105 },
+      { id: 's3-c-dn', label: 'C -', type: 'decrease', targetIndex: 2, power: 105 },
+      { id: 's3-stab', label: 'STAB', type: 'stabilize', targetIndex: 1, power: 120 },
+      { id: 's3-brk', label: 'BRAKE', type: 'brake', targetIndex: 0, power: 190 }
+    ]
   }
 ];
 
