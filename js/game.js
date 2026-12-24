@@ -1,3 +1,8 @@
+import { Tachometer } from './tachometer.js';
+import { Flywheel, applyShaftCoupling } from './flywheel.js';
+import { MechanicalSwitch, SwitchType } from './switches.js';
+import { getLevelConfig, LEVELS } from './levels.js';
+
 export const GameState = {
   MAIN_MENU: 'MAIN_MENU',
   LEVEL_SELECT: 'LEVEL_SELECT',
@@ -16,15 +21,97 @@ export class GameEngine {
     this.lastTime = 0;
     this.rafId = null;
     this.bgTime = 0;
+
+    this.currentLevel = null;
+    this.tachometers = [];
+    this.flywheels = [];
+    this.switches = [];
+    this.lastUsedSwitch = null;
+
     this.elapsed = 0;
     this.stability = 100;
     this.score = 0;
     this.lives = 3;
     this.cycleProgress = 0;
+    this.cyclesCompleted = 0;
   }
 
   setState(newState) {
     this.state = newState;
+  }
+
+  loadLevel(levelId) {
+    const cfg = getLevelConfig(levelId);
+    this.currentLevel = cfg;
+    this.tachometers = cfg.tachometers.map((t) => new Tachometer(t));
+    this.flywheels = cfg.flywheels.map((f) => new Flywheel(f));
+    this.switches = cfg.switches.map((s) => new MechanicalSwitch(s));
+    this.lastUsedSwitch = null;
+
+    this.elapsed = 0;
+    this.stability = 100;
+    this.score = 0;
+    this.lives = 3;
+    this.cycleProgress = 0;
+    this.cyclesCompleted = 0;
+
+    this.setState(GameState.PLAYING);
+    this.ui.clearOverlay();
+    this.ui.setHUDVisible(true);
+    this.syncHUD();
+  }
+
+  syncHUD() {
+    if (!this.currentLevel) return;
+    this.ui.updateHUD({
+      levelId: this.currentLevel.id,
+      levelName: this.currentLevel.name,
+      stability: this.stability,
+      cycleProgress: this.cycleProgress,
+      score: this.score,
+      lives: this.lives,
+      elapsed: this.elapsed
+    });
+  }
+
+  handlePointerDown(x, y) {
+    if (this.state !== GameState.PLAYING) return;
+    for (const sw of this.switches) {
+      if (sw.hitTest(x, y)) {
+        this.activateSwitch(sw);
+        break;
+      }
+    }
+  }
+
+  activateSwitch(sw) {
+    if (!sw.activate()) return false;
+    this.lastUsedSwitch = sw;
+    const tach = this.tachometers[sw.targetIndex];
+    if (!tach) return false;
+
+    let delta = 0;
+    if (sw.type === SwitchType.INCREASE) delta = sw.power;
+    else if (sw.type === SwitchType.DECREASE) delta = -sw.power;
+    else if (sw.type === SwitchType.STABILIZE) {
+      const mid = (tach.minSafe + tach.maxSafe) / 2;
+      delta = (mid - tach.rpm) * 0.6;
+    } else if (sw.type === SwitchType.BRAKE) {
+      delta = -sw.power;
+    } else if (sw.type === SwitchType.REDIRECT) {
+      delta = -sw.power * 0.5;
+    }
+
+    tach.adjustRpm(delta);
+    applyShaftCoupling(this.flywheels, this.tachometers, sw.targetIndex, delta);
+    return true;
+  }
+
+  triggerEmergencyBrake() {
+    if (this.state !== GameState.PLAYING) return;
+    for (let i = 0; i < this.tachometers.length; i++) {
+      this.tachometers[i].adjustRpm(-180);
+    }
   }
 
   startLoop() {
@@ -45,7 +132,67 @@ export class GameEngine {
 
   update(dt) {
     this.bgTime += dt;
-    if (this.state !== GameState.PLAYING) return;
+    if (this.state !== GameState.PLAYING || !this.currentLevel) return;
+
     this.elapsed += dt;
+    const lvl = this.currentLevel;
+
+    // Update switches
+    for (const sw of this.switches) sw.update(dt);
+
+    // Update tachometers & flywheels
+    let allSafe = true;
+    let anyRedline = false;
+    for (let i = 0; i < this.tachometers.length; i++) {
+      const tach = this.tachometers[i];
+      // Natural mechanical drift
+      const drift = Math.sin(this.elapsed * 0.9 + i * 1.7) * lvl.driftRate * dt;
+      tach.adjustRpm(drift);
+      tach.update(dt);
+      this.flywheels[i]?.update(dt, tach);
+
+      if (!tach.isSafe()) allSafe = false;
+      if (tach.isRedline()) anyRedline = true;
+    }
+
+    if (anyRedline) {
+      this.stability -= 14 * dt;
+    } else if (allSafe) {
+      this.stability = Math.min(100, this.stability + 4 * dt);
+      this.score += 10 * dt;
+      this.cycleProgress += dt / lvl.cycleDuration;
+    } else {
+      this.stability -= 3.5 * dt;
+    }
+
+    if (this.stability <= 0) {
+      this.stability = 0;
+      this.setState(GameState.GAME_OVER);
+      this.ui.showGameOver({ reason: 'Machine stability reached 0%.', score: this.score });
+      this.syncHUD();
+      return;
+    }
+
+    if (this.cycleProgress >= 1) {
+      this.cyclesCompleted += 1;
+      this.score += 100;
+      if (this.cyclesCompleted >= lvl.cyclesRequired) {
+        this.score += 250;
+        const stars = this.stability >= 80 ? 3 : this.stability >= 50 ? 2 : 1;
+        this.setState(GameState.LEVEL_COMPLETE);
+        this.ui.showLevelComplete({
+          levelId: lvl.id,
+          levelName: lvl.name,
+          score: this.score,
+          stars,
+          elapsed: this.elapsed,
+          hasNext: lvl.id < LEVELS.length
+        });
+      } else {
+        this.cycleProgress = 0;
+      }
+    }
+
+    this.syncHUD();
   }
 }

@@ -27,6 +27,54 @@ export class Renderer {
     ctx.fillRect(0, 0, w, h);
 
     this.drawFactoryBackground(ctx, w, h, t);
+
+    if (game.currentLevel && game.state !== 'MAIN_MENU' && game.state !== 'LEVEL_SELECT') {
+      this.drawMachinery(ctx, game, w, h);
+    }
+  }
+
+  drawMachinery(ctx, game, w, h) {
+    const tachs = game.tachometers;
+    const count = tachs.length;
+    if (count === 0) return;
+
+    const cols = count <= 3 ? count : Math.ceil(count / 2);
+    const rows = count <= 3 ? 1 : 2;
+    const cellW = w / cols;
+    const areaH = h - 110;
+    const cellH = areaH / rows;
+    const radius = Math.min(72, Math.min(cellW, cellH) * 0.34);
+
+    // Draw tachometers and flywheels
+    for (let i = 0; i < count; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = cellW * (col + 0.5);
+      const cy = 40 + cellH * (row + 0.45);
+
+      const fw = game.flywheels[i];
+      if (fw) {
+        this.drawFlywheel(ctx, fw, cx + radius * 0.85, cy - radius * 0.55);
+      }
+      this.drawTachometer(ctx, tachs[i], cx, cy, radius);
+    }
+
+    // Draw switches along the bottom control panel
+    const switches = game.switches;
+    const swCount = switches.length;
+    if (swCount > 0) {
+      const swW = Math.min(92, (w - 40) / swCount - 8);
+      const swH = 44;
+      const totalW = swCount * (swW + 8) - 8;
+      const startX = (w - totalW) / 2;
+      const swY = h - 68;
+
+      for (let i = 0; i < swCount; i++) {
+        const sw = switches[i];
+        sw.setBounds(startX + i * (swW + 8), swY, swW, swH);
+        this.drawSwitch(ctx, sw);
+      }
+    }
   }
 
   drawFactoryBackground(ctx, w, h, t) {
