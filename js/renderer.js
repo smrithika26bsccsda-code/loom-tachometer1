@@ -209,4 +209,35 @@ export class Renderer {
     ctx.fillText(text, x + w / 2, y + h / 2);
     ctx.restore();
   }
+
+  drawFlywheel(ctx, fw, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(fw.angle);
+
+    // Outer rim
+    ctx.beginPath();
+    ctx.arc(0, 0, fw.size, 0, Math.PI * 2);
+    ctx.strokeStyle = fw.overloaded ? '#EF4444' : '#8998A5';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Spokes
+    ctx.strokeStyle = fw.overloaded ? '#FCA5A5' : '#C47A43';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * fw.size, Math.sin(a) * fw.size);
+      ctx.stroke();
+    }
+
+    // Center hub
+    ctx.beginPath();
+    ctx.arc(0, 0, fw.size * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = '#C47A43';
+    ctx.fill();
+    ctx.restore();
+  }
 }
