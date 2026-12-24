@@ -73,6 +73,9 @@ export class Renderer {
       this.drawTachometer(ctx, tachs[i], cx, cy, radius);
     }
 
+    // Draw warp-thread obstacles
+    game.obstacles?.draw(ctx, w, h);
+
     // Draw switches along the bottom control panel
     const switches = game.switches;
     const swCount = switches.length;
