@@ -85,8 +85,8 @@ export class UIManager {
   showLevelSelect(levels, saveData, devMode = false) {
     this.setHUDVisible(false);
     const cards = levels.map((lvl) => {
-      const unlocked = devMode || saveData.unlockedLevels.includes(lvl.id);
-      const completed = saveData.completedLevels.includes(lvl.id);
+      const unlocked = devMode || lvl.id <= (saveData.unlockedLevel || 1) || (Array.isArray(saveData.unlockedLevels) && saveData.unlockedLevels.includes(lvl.id));
+      const completed = Array.isArray(saveData.completedLevels) && saveData.completedLevels.includes(lvl.id);
       const best = saveData.bestScores[lvl.id] || 0;
       const stars = saveData.stars[lvl.id] || 0;
       const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
