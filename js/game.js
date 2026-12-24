@@ -1,6 +1,7 @@
 import { Tachometer } from './tachometer.js';
 import { Flywheel, applyShaftCoupling } from './flywheel.js';
 import { MechanicalSwitch, SwitchType } from './switches.js';
+import { EMPManager } from './emp.js';
 import { getLevelConfig, LEVELS } from './levels.js';
 
 export const GameState = {
@@ -46,6 +47,7 @@ export class GameEngine {
     this.tachometers = cfg.tachometers.map((t) => new Tachometer(t));
     this.flywheels = cfg.flywheels.map((f) => new Flywheel(f));
     this.switches = cfg.switches.map((s) => new MechanicalSwitch(s));
+    this.emp = new EMPManager(cfg.empInterval || 0, cfg.empDuration || 0);
     this.lastUsedSwitch = null;
 
     this.elapsed = 0;
@@ -137,8 +139,11 @@ export class GameEngine {
     this.elapsed += dt;
     const lvl = this.currentLevel;
 
-    // Update switches
+    // Update switches & EMP
     for (const sw of this.switches) sw.update(dt);
+    this.emp?.update(dt, this.lastUsedSwitch, this.switches, () => {
+      this.score += 75;
+    });
 
     // Update tachometers & flywheels
     let allSafe = true;

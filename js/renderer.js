@@ -30,7 +30,21 @@ export class Renderer {
 
     if (game.currentLevel && game.state !== 'MAIN_MENU' && game.state !== 'LEVEL_SELECT') {
       this.drawMachinery(ctx, game, w, h);
+      this.drawEMPOverlay(ctx, game.emp, w);
     }
+  }
+
+  drawEMPOverlay(ctx, emp, w) {
+    if (!emp || (!emp.warning && !emp.active)) return;
+    ctx.save();
+    ctx.fillStyle = emp.active ? 'rgba(239, 68, 68, 0.85)' : 'rgba(242, 201, 76, 0.9)';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    const msg = emp.active
+      ? `⚡ EMP ACTIVE — SWITCH LOCKED (${Math.ceil(emp.activeTimer)}s)`
+      : `⚠ EMP SURGE INCOMING (${emp.timer.toFixed(1)}s)`;
+    ctx.fillText(msg, w / 2, 34);
+    ctx.restore();
   }
 
   drawMachinery(ctx, game, w, h) {
